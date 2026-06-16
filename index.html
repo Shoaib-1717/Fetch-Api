@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Async JS — User Explorer</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ── HERO ── -->
+  <header class="hero">
+    <div class="hero__badge">Async JavaScript</div>
+    <h1 class="hero__title">
+      User<br /><span class="hero__title--accent">Explorer</span>
+    </h1>
+    <p class="hero__sub">
+      Fetching live data with <code>fetch()</code> + <code>async/await</code><br />
+      from <span class="hero__api">JSONPlaceholder API</span>
+    </p>
+
+    <!-- Concept pills -->
+    <div class="concept-row">
+      <span class="pill">Promises</span>
+      <span class="pill">async / await</span>
+      <span class="pill">fetch()</span>
+      <span class="pill">Error Handling</span>
+      <span class="pill">Promise.all</span>
+    </div>
+
+    <!-- Fetch trigger -->
+    <button class="btn-fetch" id="fetchBtn" onclick="loadUsers()">
+      <span class="btn-fetch__icon">⬇</span>
+      Fetch Users
+    </button>
+  </header>
+
+  <!-- ── MAIN ── -->
+  <main class="main">
+
+    <!-- Loading spinner -->
+    <div class="spinner-wrap" id="spinnerWrap" hidden>
+      <div class="spinner">
+        <div class="spinner__ring"></div>
+        <div class="spinner__ring spinner__ring--2"></div>
+        <div class="spinner__ring spinner__ring--3"></div>
+      </div>
+      <p class="spinner__label">Fetching users…</p>
+    </div>
+
+    <!-- Error state -->
+    <div class="error-box" id="errorBox" hidden>
+      <span class="error-box__icon">⚠</span>
+      <div>
+        <strong>Something went wrong</strong>
+        <p id="errorMsg">Unable to fetch users. Check your connection and try again.</p>
+      </div>
+      <button class="btn-retry" onclick="loadUsers()">Retry</button>
+    </div>
+
+    <!-- Cards grid -->
+    <div class="cards-grid" id="cardsGrid"></div>
+
+    <!-- Concepts Reference (always visible) -->
+    <section class="concepts">
+      <h2 class="concepts__heading">How This Page Works</h2>
+      <div class="concepts__grid">
+
+        <article class="concept-card">
+          <div class="concept-card__num">01</div>
+          <h3>Sync vs Async</h3>
+          <p>Synchronous code blocks the thread; async code lets JS keep running while waiting for slow operations (like network requests) to finish.</p>
+          <pre class="code-block"><span class="kw">// Synchronous</span>
+const data = readFile(); <span class="cm">// blocks thread</span>
+
+<span class="kw">// Asynchronous</span>
+<span class="kw">const</span> data = <span class="kw">await</span> readFile(); <span class="cm">// non-blocking</span></pre>
+        </article>
+
+        <article class="concept-card">
+          <div class="concept-card__num">02</div>
+          <h3>Callbacks → Callback Hell</h3>
+          <p>Nested callbacks became unreadable. Promises and async/await solved this with a linear, readable flow.</p>
+          <pre class="code-block"><span class="cm">// Callback hell 😱</span>
+getUser(id, (user) => {
+  getPosts(user, (posts) => {
+    getComments(posts[0], (c) => {
+      <span class="cm">// deeply nested…</span>
+    });
+  });
+});</pre>
+        </article>
+
+        <article class="concept-card">
+          <div class="concept-card__num">03</div>
+          <h3>Promises</h3>
+          <p>A Promise represents a future value: <em>pending</em> → <em>fulfilled</em> or <em>rejected</em>. Chain .then() / .catch() / .finally().</p>
+          <pre class="code-block"><span class="kw">new</span> Promise((resolve, reject) => {
+  <span class="kw">setTimeout</span>(() => resolve(<span class="str">"done"</span>), 1000);
+})
+.<span class="fn">then</span>(val  => console.log(val))
+.<span class="fn">catch</span>(err => console.error(err))
+.<span class="fn">finally</span>(()  => cleanup());</pre>
+        </article>
+
+        <article class="concept-card">
+          <div class="concept-card__num">04</div>
+          <h3>async / await</h3>
+          <p>Syntactic sugar over Promises. Makes async code look and read like synchronous code — clean and easy to follow.</p>
+          <pre class="code-block"><span class="kw">async function</span> <span class="fn">getData</span>() {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> res  = <span class="kw">await</span> <span class="fn">fetch</span>(url);
+    <span class="kw">const</span> json = <span class="kw">await</span> res.<span class="fn">json</span>();
+    <span class="kw">return</span> json;
+  } <span class="kw">catch</span> (err) {
+    console.<span class="fn">error</span>(err);
+  }
+}</pre>
+        </article>
+
+        <article class="concept-card">
+          <div class="concept-card__num">05</div>
+          <h3>Promise.all & Promise.race</h3>
+          <p><code>Promise.all</code> waits for ALL to finish (fails fast). <code>Promise.race</code> resolves/rejects with the FIRST settled promise.</p>
+          <pre class="code-block"><span class="cm">// all settle together</span>
+<span class="kw">const</span> [a, b] = <span class="kw">await</span> Promise.<span class="fn">all</span>([
+  <span class="fn">fetch</span>(url1), <span class="fn">fetch</span>(url2)
+]);
+
+<span class="cm">// first one wins</span>
+<span class="kw">const</span> res = <span class="kw">await</span> Promise.<span class="fn">race</span>([
+  <span class="fn">fetch</span>(fast), <span class="fn">fetch</span>(slow)
+]);</pre>
+        </article>
+
+        <article class="concept-card">
+          <div class="concept-card__num">06</div>
+          <h3>Fetch API</h3>
+          <p>Browser-native way to make HTTP requests. Returns a Promise — always check <code>response.ok</code> before parsing.</p>
+          <pre class="code-block"><span class="kw">const</span> res  = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"/api/users"</span>);
+<span class="kw">if</span> (!res.ok) <span class="kw">throw new</span> Error(res.status);
+<span class="kw">const</span> data = <span class="kw">await</span> res.<span class="fn">json</span>();
+<span class="cm">// data is now a plain JS object/array</span></pre>
+        </article>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── FOOTER ── -->
+  <footer class="footer">
+    <p>Built with ♥ using vanilla JS &nbsp;·&nbsp; Data from <a href="https://jsonplaceholder.typicode.com" target="_blank">JSONPlaceholder</a></p>
+    <p class="footer__topic">Async JavaScript — Entry Level Practice Task</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
